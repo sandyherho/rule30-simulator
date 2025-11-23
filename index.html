@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rule 30 Cellular Automaton Simulator</title>
+    <meta name="description" content="Interactive Rule 30 cellular automaton simulator for educational purposes">
+    <meta name="authors" content="Sandy H. S. Herho and Gandhi Napitupulu">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔲</text></svg>">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">
+                    <span class="logo">◼◻◼</span>
+                    Rule 30 Cellular Automaton
+                </h1>
+                <div class="credits">
+                    <small>Created by Sandy H. S. Herho & Gandhi Napitupulu | MIT License</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <div class="container">
+            <!-- Left Panel: Controls -->
+            <aside class="panel panel-left">
+                <section class="control-section">
+                    <h2>Control Panel</h2>
+                    
+                    <div class="control-group">
+                        <h3>Simulation</h3>
+                        <button id="runBtn" class="btn btn-primary">
+                            <span class="btn-icon">▶</span> Run
+                        </button>
+                        <button id="pauseBtn" class="btn btn-secondary" disabled>
+                            <span class="btn-icon">⏸</span> Pause
+                        </button>
+                        <button id="stepBtn" class="btn btn-secondary">
+                            <span class="btn-icon">⏭</span> Step
+                        </button>
+                        <button id="resetBtn" class="btn btn-danger">
+                            <span class="btn-icon">⟲</span> Reset
+                        </button>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>Speed</h3>
+                        <input type="range" id="speedSlider" min="1" max="100" value="50">
+                        <div class="speed-display">
+                            <span id="speedValue">50</span> generations/sec
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>Grid Size</h3>
+                        <label>
+                            Width: <input type="number" id="gridWidth" min="50" max="300" value="151">
+                        </label>
+                        <label>
+                            Height: <input type="number" id="gridHeight" min="50" max="300" value="100">
+                        </label>
+                        <button id="applyGridSize" class="btn btn-small">Apply</button>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>Initial Patterns</h3>
+                        <select id="patternSelect" class="pattern-select">
+                            <option value="single">Single Center Cell</option>
+                            <option value="random">Random (10%)</option>
+                            <option value="random50">Random (50%)</option>
+                            <option value="alternating">Alternating</option>
+                            <option value="block">Center Block</option>
+                            <option value="glider">Glider Pattern</option>
+                            <option value="custom">Custom (Click Grid)</option>
+                        </select>
+                        <button id="applyPattern" class="btn btn-small">Apply Pattern</button>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>Visualization</h3>
+                        <label class="checkbox">
+                            <input type="checkbox" id="showGrid" checked> Show Grid Lines
+                        </label>
+                        <label class="checkbox">
+                            <input type="checkbox" id="showGenNumber"> Show Generation #
+                        </label>
+                        <label class="checkbox">
+                            <input type="checkbox" id="heatMap"> Heat Map Mode
+                        </label>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>Cell Size</h3>
+                        <input type="range" id="cellSizeSlider" min="2" max="20" value="6">
+                        <div class="cell-size-display">
+                            <span id="cellSizeValue">6</span> pixels
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>Export</h3>
+                        <button id="exportImage" class="btn btn-export">
+                            <span class="btn-icon">📷</span> Save as Image
+                        </button>
+                        <button id="exportData" class="btn btn-export">
+                            <span class="btn-icon">💾</span> Export Data
+                        </button>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- Center: Canvas -->
+            <main class="main-content">
+                <div class="canvas-container">
+                    <canvas id="mainCanvas"></canvas>
+                    <div id="generationOverlay" class="generation-overlay" style="display: none;">
+                        Generation: <span id="genNumber">0</span>
+                    </div>
+                </div>
+                
+                <div class="info-bar">
+                    <div class="info-item">
+                        <strong>Generation:</strong> <span id="currentGen">0</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Black Cells:</strong> <span id="blackCellCount">0</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Density:</strong> <span id="density">0%</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Pattern:</strong> <span id="currentPattern">Single</span>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel: Education -->
+            <aside class="panel panel-right">
+                <section class="education-section">
+                    <div class="tabs">
+                        <button class="tab active" data-tab="rule">Rule</button>
+                        <button class="tab" data-tab="theory">Theory</button>
+                        <button class="tab" data-tab="analysis">Analysis</button>
+                        <button class="tab" data-tab="applications">Applications</button>
+                    </div>
+
+                    <div class="tab-content">
+                        <!-- Rule Tab -->
+                        <div id="ruleTab" class="tab-pane active">
+                            <h3>Rule 30 Definition</h3>
+                            <div class="rule-visual">
+                                <table class="rule-table">
+                                    <tr>
+                                        <th>Current Pattern</th>
+                                        <th>Next State</th>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="cells">■■■</span> (111)</td>
+                                        <td><span class="cell-result">□</span> (0)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="cells">■■□</span> (110)</td>
+                                        <td><span class="cell-result">□</span> (0)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="cells">■□■</span> (101)</td>
+                                        <td><span class="cell-result">□</span> (0)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="cells">■□□</span> (100)</td>
+                                        <td><span class="cell-result">■</span> (1)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="cells">□■■</span> (011)</td>
+                                        <td><span class="cell-result">■</span> (1)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="cells">□■□</span> (010)</td>
+                                        <td><span class="cell-result">■</span> (1)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="cells">□□■</span> (001)</td>
+                                        <td><span class="cell-result">■</span> (1)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="cells">□□□</span> (000)</td>
+                                        <td><span class="cell-result">□</span> (0)</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <p class="explanation">
+                                The rule is called "30" because 00011110 in binary equals 30 in decimal.
+                                Each cell's next state depends on its current state and its two neighbors.
+                            </p>
+                        </div>
+
+                        <!-- Theory Tab -->
+                        <div id="theoryTab" class="tab-pane">
+                            <h3>Theoretical Background</h3>
+                            <h4>Elementary Cellular Automata</h4>
+                            <p>
+                                Rule 30 belongs to the class of elementary cellular automata (ECA), 
+                                which are one-dimensional cellular automata with:
+                            </p>
+                            <ul>
+                                <li>Two possible states (0 or 1)</li>
+                                <li>Nearest neighbor interaction</li>
+                                <li>Deterministic evolution</li>
+                            </ul>
+                            
+                            <h4>Wolfram Classes</h4>
+                            <p>
+                                Stephen Wolfram classified cellular automata into four classes:
+                            </p>
+                            <ol>
+                                <li><strong>Class I:</strong> Evolution leads to homogeneous state</li>
+                                <li><strong>Class II:</strong> Evolution leads to periodic structures</li>
+                                <li><strong>Class III:</strong> Evolution leads to chaotic patterns (Rule 30)</li>
+                                <li><strong>Class IV:</strong> Evolution leads to complex structures</li>
+                            </ol>
+                            
+                            <h4>Chaos and Complexity</h4>
+                            <p>
+                                Rule 30 demonstrates how complex, seemingly random behavior can emerge
+                                from simple, deterministic rules - a fundamental concept in chaos theory
+                                and complexity science.
+                            </p>
+                        </div>
+
+                        <!-- Analysis Tab -->
+                        <div id="analysisTab" class="tab-pane">
+                            <h3>Pattern Analysis</h3>
+                            <div id="statistics">
+                                <h4>Current Statistics</h4>
+                                <div class="stat-grid">
+                                    <div class="stat">
+                                        <label>Entropy:</label>
+                                        <span id="entropy">0.00</span>
+                                    </div>
+                                    <div class="stat">
+                                        <label>Left Edge Chaos:</label>
+                                        <span id="leftChaos">0%</span>
+                                    </div>
+                                    <div class="stat">
+                                        <label>Right Edge Order:</label>
+                                        <span id="rightOrder">0%</span>
+                                    </div>
+                                    <div class="stat">
+                                        <label>Center Density:</label>
+                                        <span id="centerDensity">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h4>Properties</h4>
+                            <ul>
+                                <li><strong>Aperiodic:</strong> Never repeats or enters a cycle</li>
+                                <li><strong>Sensitive:</strong> Small changes propagate unpredictably</li>
+                                <li><strong>Asymmetric:</strong> Left side chaotic, right side regular</li>
+                                <li><strong>Universal:</strong> Can simulate any computation</li>
+                            </ul>
+                            
+                            <h4>Density Evolution</h4>
+                            <canvas id="densityChart" width="250" height="100"></canvas>
+                        </div>
+
+                        <!-- Applications Tab -->
+                        <div id="applicationsTab" class="tab-pane">
+                            <h3>Real-World Applications</h3>
+                            
+                            <h4>1. Random Number Generation</h4>
+                            <p>
+                                Rule 30 is used in Mathematica's random number generator.
+                                The center column produces high-quality pseudorandom bits.
+                            </p>
+                            
+                            <h4>2. Cryptography</h4>
+                            <p>
+                                The chaotic properties make Rule 30 suitable for stream ciphers
+                                and cryptographic hash functions.
+                            </p>
+                            
+                            <h4>3. Texture Generation</h4>
+                            <p>
+                                Computer graphics applications use Rule 30 to generate
+                                natural-looking textures and patterns.
+                            </p>
+                            
+                            <h4>4. Natural Patterns</h4>
+                            <p>
+                                Similar patterns appear in nature, such as on cone snail shells
+                                (Conus textile), suggesting fundamental organizational principles.
+                            </p>
+                            
+                            <h4>5. Computational Theory</h4>
+                            <p>
+                                Rule 30 helps understand computational universality and the
+                                relationship between simplicity and complexity.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+
+        <!-- Interactive Tutorial Modal -->
+        <div id="tutorialModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Welcome to Rule 30 Simulator!</h2>
+                <div class="tutorial-content">
+                    <p>This educational tool helps you explore the fascinating world of cellular automata.</p>
+                    
+                    <h3>Quick Start Guide:</h3>
+                    <ol>
+                        <li><strong>Click cells</strong> on the grid to toggle them (when Custom pattern is selected)</li>
+                        <li><strong>Press Run</strong> to start the simulation</li>
+                        <li><strong>Adjust speed</strong> with the slider</li>
+                        <li><strong>Try different patterns</strong> from the dropdown</li>
+                        <li><strong>Explore tabs</strong> on the right to learn more</li>
+                    </ol>
+                    
+                    <h3>Tips:</h3>
+                    <ul>
+                        <li>Hold Shift while clicking to draw multiple cells</li>
+                        <li>Use Step button to advance one generation at a time</li>
+                        <li>Export your creations as images or data</li>
+                    </ul>
+                    
+                    <button id="startTutorial" class="btn btn-primary">Start Exploring!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/rule30.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/analysis.js"></script>
+</body>
+</html>

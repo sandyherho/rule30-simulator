@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rule 30 Tests</title>
+</head>
+<body>
+    <h1>Rule 30 Simulator Tests</h1>
+    <div id="results"></div>
+    <script>
+        // Simple test suite
+        const tests = [];
+        
+        function test(name, fn) {
+            tests.push({ name, fn });
+        }
+        
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message || 'Assertion failed');
+            }
+        }
+        
+        // Tests
+        test('Rule 30 calculation', () => {
+            const applyRule30 = (left, center, right) => {
+                const pattern = (left << 2) | (center << 1) | right;
+                const rule = 0b00011110;
+                return (rule >> pattern) & 1;
+            };
+            
+            assert(applyRule30(1, 1, 1) === 0, '111 should give 0');
+            assert(applyRule30(1, 0, 0) === 1, '100 should give 1');
+            assert(applyRule30(0, 1, 1) === 1, '011 should give 1');
+            assert(applyRule30(0, 0, 0) === 0, '000 should give 0');
+        });
+        
+        test('Density calculation', () => {
+            const calculateDensity = (row) => {
+                return row.reduce((sum, cell) => sum + cell, 0) / row.length;
+            };
+            
+            assert(calculateDensity([1, 1, 1, 1]) === 1, 'All ones should give 1');
+            assert(calculateDensity([0, 0, 0, 0]) === 0, 'All zeros should give 0');
+            assert(calculateDensity([1, 0, 1, 0]) === 0.5, 'Half should give 0.5');
+        });
+        
+        // Run tests
+        const results = document.getElementById('results');
+        let passed = 0;
+        let failed = 0;
+        
+        for (const test of tests) {
+            try {
+                test.fn();
+                results.innerHTML += `<p style="color: green">✓ ${test.name}</p>`;
+                passed++;
+            } catch (error) {
+                results.innerHTML += `<p style="color: red">✗ ${test.name}: ${error.message}</p>`;
+                failed++;
+            }
+        }
+        
+        results.innerHTML += `<h2>Results: ${passed} passed, ${failed} failed</h2>`;
+    </script>
+</body>
+</html>

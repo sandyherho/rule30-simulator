@@ -1,0 +1,26 @@
+{
+  "name": "rule30-simulator",
+  "version": "1.0.0",
+  "description": "Interactive Rule 30 Cellular Automaton Simulator",
+  "authors": [
+    "Sandy H. S. Herho",
+    "Gandhi Napitupulu"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "cellular automata",
+    "rule 30",
+    "chaos theory",
+    "education",
+    "simulation",
+    "complexity"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/rule30-simulator"
+  },
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "serve": "npx http-server -p 8000"
+  }
+}
